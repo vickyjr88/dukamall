@@ -66,6 +66,9 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
     '@id': `${origin}/shop/${product.slug}#product`,
     name: product.name,
     sku: cheapestVariant?.sku || undefined,
+    // Google's merchant listings want a product identifier (gtin, mpn or brand). The shop has no
+    // barcodes, so the variant's SKU goes in as the mpn -- the same value the product feed sends.
+    mpn: cheapestVariant?.sku || undefined,
     description: product.description || undefined,
     image: product.imageUrls,
     category: product.category?.name || undefined,
@@ -73,7 +76,9 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
     additionalProperty: product.specs?.length
       ? product.specs.map((row) => ({ '@type': 'PropertyValue', name: row.label, value: row.value }))
       : undefined,
-    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    // A product with no brand set falls back to the shop's own name, as the product feed already does,
+    // so the page and the feed tell Google the same thing.
+    brand: { '@type': 'Brand', name: product.brand || shopInfo.name },
     offers: cheapestVariant ? {
       '@type': 'Offer',
       url: `${origin}/shop/${product.slug}`,
