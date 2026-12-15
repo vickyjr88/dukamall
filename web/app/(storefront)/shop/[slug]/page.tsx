@@ -55,20 +55,27 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 // itself already renders (ProductClient), so it can never drift out of
 // sync with what a shopper actually sees.
 function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct>>>, shopInfo: { name: string; currency: string }, origin: string) {
+  // Google treats a Product with no offers (and no reviews or ratings) as a critical error and drops the page from
+  // product results (Search Console: 'Either "offers", "review", or "aggregateRating" should be specified').
+  // The shop has no product reviews -- googleRating is the shop's own Google profile score, not this product's,
+  // so it must never stand in -- which leaves the offer as the one thing that makes the markup valid. A product
+  // with no active, priced variant has nothing to offer, so it gets no Product markup at all; the breadcrumb stays.
+  const priced = product.variants.filter((v) => Number(v.priceKes) > 0);
+  if (!priced.length) return null;
   // The offer is the cheapest one that can be had today (a refurbished phone out of stock should not be what search results
   // show as "in stock"); when nothing is on the shelf, the cheapest overall.
-  const inStock = product.variants.some((v) => v.stockOnHand > 0);
-  const offerable = inStock ? product.variants.filter((v) => v.stockOnHand > 0) : product.variants;
+  const inStock = priced.some((v) => v.stockOnHand > 0);
+  const offerable = inStock ? priced.filter((v) => v.stockOnHand > 0) : priced;
   const cheapestVariant = offerable.reduce((min, v) => (Number(v.priceKes) < Number(min.priceKes) ? v : min), offerable[0]);
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
     '@id': `${origin}/shop/${product.slug}#product`,
     name: product.name,
-    sku: cheapestVariant?.sku || undefined,
+    sku: cheapestVariant.sku || undefined,
     // Google's merchant listings want a product identifier (gtin, mpn or brand). The shop has no
     // barcodes, so the variant's SKU goes in as the mpn -- the same value the product feed sends.
-    mpn: cheapestVariant?.sku || undefined,
+    mpn: cheapestVariant.sku || undefined,
     description: product.description || undefined,
     image: product.imageUrls,
     category: product.category?.name || undefined,
@@ -79,7 +86,7 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
     // A product with no brand set falls back to the shop's own name, as the product feed already does,
     // so the page and the feed tell Google the same thing.
     brand: { '@type': 'Brand', name: product.brand || shopInfo.name },
-    offers: cheapestVariant ? {
+    offers: {
       '@type': 'Offer',
       url: `${origin}/shop/${product.slug}`,
       priceCurrency: shopInfo.currency,
@@ -87,7 +94,7 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
       itemCondition: itemCondition(cheapestVariant.attributes?.condition),
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       seller: { '@type': 'Organization', name: shopInfo.name },
-    } : undefined,
+    },
   };
 }
 
