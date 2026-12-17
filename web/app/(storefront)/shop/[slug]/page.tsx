@@ -93,9 +93,7 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
       priceCurrency: shopInfo.currency,
       price: Number(cheapestVariant.priceKes),
       itemCondition: itemCondition(cheapestVariant.attributes?.condition),
-      // Nothing on the shelf is still orderable: the page says "Available to Order" with a lead time, which schema.org calls
-      // BackOrder. OutOfStock told Google the opposite of what the shopper sees.
-      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       seller: { '@type': 'Organization', name: shopInfo.name },
     },
   };
