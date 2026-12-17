@@ -155,7 +155,7 @@ export type ShopInfo = {
   /** Whether checkout takes payment online. When false, "Place order" sends the order to the shop, which confirms it and arranges payment. */
   onlinePayments?: boolean;
   // Storefront copy the merchant controls; null/absent means "don't render it".
-  tagline?: string | null; announcement?: string | null; seoDescription?: string | null;
+  tagline?: string | null; announcement?: string | null; seoTitle?: string | null; seoDescription?: string | null;
   contactEmail?: string | null; contactPhone?: string | null; address?: string | null; openingHours?: string | null;
   instagramUrl?: string | null; facebookUrl?: string | null; tiktokUrl?: string | null; xUrl?: string | null;
   // Customer asks in the footer (each optional): rate us on Google, join the WhatsApp group.

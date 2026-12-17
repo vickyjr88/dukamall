@@ -89,6 +89,7 @@ model Shop {
   // simply not rendered.
   tagline        String? // footer blurb under the shop name
   announcement   String? // slim bar above the header ("Free delivery over KES 5,000")
+  seoTitle       String? // home page <title>; empty means "<shop> | <first categories>"
   seoDescription String? // home page meta description / link-preview text
   contactEmail   String?
   contactPhone   String?

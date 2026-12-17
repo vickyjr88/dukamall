@@ -22,6 +22,8 @@ export class UpdateStorefrontDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) @MaxLength(80) name?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) tagline?: string | null;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(160) announcement?: string | null;
+  // About 60 characters show in search results; 70 leaves room for a shop that wants a little more.
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(70) seoTitle?: string | null;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(300) seoDescription?: string | null;
   @ApiPropertyOptional() @ValidateIf(present) @IsOptional() @IsEmail() @MaxLength(120) contactEmail?: string | null;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) contactPhone?: string | null;

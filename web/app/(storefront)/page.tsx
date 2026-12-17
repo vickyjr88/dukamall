@@ -38,9 +38,11 @@ export async function generateMetadata({ searchParams }: { searchParams: HomeSea
   const canonical = category ? `${origin}/?category=${category.slug}` : origin;
   const title = category
     ? `${category.name} | ${shopInfo.name}`
-    : categories.length
-      ? `${shopInfo.name} | ${joinNames(categories.slice(0, 3).map((c) => c.name))}`
-      : shopInfo.name;
+    : shopInfo.seoTitle?.trim()
+      ? shopInfo.seoTitle.trim()
+      : categories.length
+        ? `${shopInfo.name} | ${joinNames(categories.slice(0, 3).map((c) => c.name))}`
+        : shopInfo.name;
   const description = category
     ? `Shop ${category.name.toLowerCase()} at ${shopInfo.name}. ${shopInfo.seoDescription || 'New arrivals added regularly.'}`
     : shopDescription;
@@ -97,6 +99,8 @@ export default async function HomePage({ searchParams }: { searchParams: HomeSea
   // On a category view the page's own heading is the category, not the shop-wide hero line.
   const category = searchParams.category ? categories.find((c) => c.slug === searchParams.category) : undefined;
   const headline = category ? category.name : theme.heroHeadline || shopInfo.name;
+  // The hero photo says what the shop sells; its text is the page heading, so the alt names the shop and that line.
+  const heroAlt = headline === shopInfo.name ? `${shopInfo.name} shop` : `${headline} at ${shopInfo.name}`;
   const subtitle = category
     ? `Browse ${category.name.toLowerCase()} at ${shopInfo.name}.`
     : theme.heroSubtitle || 'Shop the latest drop -- new pieces added regularly, while stock lasts.';
@@ -134,7 +138,7 @@ export default async function HomePage({ searchParams }: { searchParams: HomeSea
           <section className={`shop-hero lux-hero${theme.heroImageUrl ? ' has-media' : ''}`}>
             {theme.heroImageUrl ? (
               <div className="shop-hero-media">
-                <img src={theme.heroImageUrl} alt="" />
+                <img src={theme.heroImageUrl} alt={heroAlt} />
               </div>
             ) : null}
             <div className="shop-hero-content">
@@ -163,7 +167,7 @@ export default async function HomePage({ searchParams }: { searchParams: HomeSea
                 platform asset with known dimensions), and this section
                 already has its own object-fit:cover + overlay handling
                 (see globals.css) mirroring what next/image would add. */}
-            <img src={theme.heroImageUrl} alt="" />
+            <img src={theme.heroImageUrl} alt={heroAlt} />
           </div>
         ) : null}
         <div className="shop-hero-content">
@@ -184,7 +188,7 @@ export default async function HomePage({ searchParams }: { searchParams: HomeSea
             <div className="lux-cats" data-count={tiles.length} style={{ ['--cols' as string]: tiles.length }}>
               {tiles.map((t) => (
                 <Link key={t.category.slug} href={`/?category=${t.category.slug}#catalog`} className="lux-cat">
-                  <img src={t.image as string} alt="" loading="lazy" />
+                  <img src={t.image as string} alt={`${t.category.name} at ${shopInfo.name}`} loading="lazy" />
                   <span className="lux-cat-label"><strong>{t.category.name}</strong><span>Shop now</span></span>
                 </Link>
               ))}

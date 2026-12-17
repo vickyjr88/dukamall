@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { portalFetch } from '../portal-api';
 
 type Content = {
-  name: string; tagline: string | null; announcement: string | null; seoDescription: string | null;
+  name: string; tagline: string | null; announcement: string | null; seoTitle: string | null; seoDescription: string | null;
   contactEmail: string | null; contactPhone: string | null; address: string | null; openingHours: string | null;
   instagramUrl: string | null; facebookUrl: string | null; tiktokUrl: string | null; xUrl: string | null;
   googleReviewsUrl: string | null; googleRating: string | null; googleReviewCount: string | null; whatsappGroupUrl: string | null;
@@ -199,6 +199,11 @@ export default function StoreInfoPage() {
         <div className="portal-card">
           <h4>Search &amp; sharing</h4>
           <div className="portal-field">
+            <label htmlFor="si-seo-title">Home page title</label>
+            <input id="si-seo-title" maxLength={70} value={text('seoTitle')} placeholder={`${content.name || 'Your shop'} | what you sell`} onChange={(e) => set({ seoTitle: e.target.value })} />
+            <span className="hint">The blue headline in Google. About 60 characters show in full; leave empty to use your shop name and top categories.</span>
+          </div>
+          <div className="portal-field">
             <label htmlFor="si-seo">Home page description</label>
             <textarea id="si-seo" rows={3} maxLength={300} value={text('seoDescription')} placeholder={`What ${content.name || 'your shop'} sells and why people should visit.`} onChange={(e) => set({ seoDescription: e.target.value })} />
             <span className="hint">
@@ -208,7 +213,7 @@ export default function StoreInfoPage() {
           </div>
           <div style={{ border: '1px solid var(--p-line)', borderRadius: 'var(--p-radius-sm)', padding: 12, background: 'var(--p-paper)' }}>
             <div style={{ fontSize: 12, color: 'var(--p-muted)' }}>How it may look in search</div>
-            <div style={{ color: 'var(--p-primary)', fontSize: 17, marginTop: 2 }}>{content.name || 'Your shop'}</div>
+            <div style={{ color: 'var(--p-primary)', fontSize: 17, marginTop: 2 }}>{text('seoTitle') || content.name || 'Your shop'}</div>
             <div style={{ fontSize: 13, marginTop: 2 }}>{text('seoDescription') || `Shop ${content.name || 'your shop'} -- new arrivals added regularly.`}</div>
           </div>
         </div>

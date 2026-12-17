@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProduct, getProducts, getShopInfo } from '@/app/lib/api';
 import { brandPageFor, buildCollections, collectionPath } from '@/app/lib/collections';
-import { currentOrigin, OG_IMAGE_SIZE, truncate } from '@/app/lib/seo';
+import { currentOrigin, OG_IMAGE_SIZE } from '@/app/lib/seo';
+import { productMetaDescription } from '@/app/lib/product-description';
 import { breadcrumbJsonLd, JsonLd } from '@/app/lib/structured-data';
 import { ProductClient } from './product-client';
 
@@ -26,8 +27,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   // description are all that shows, and "how much" is what people ask.
   const prices = product.variants.map((v) => Number(v.priceKes)).filter((n) => n > 0);
   const priceLine = prices.length ? `${shopInfo.currency} ${Math.min(...prices).toLocaleString('en-US')}` : '';
-  const body = truncate(product.seoDescription || product.description || `${product.name} at ${shopInfo.name}.`, 160);
-  const description = priceLine ? `${priceLine} - ${body}` : body;
+  // The product's text, sizes, price and stock in one sentence or two, under 155 characters and never cut mid-word.
+  const description = productMetaDescription(product, shopInfo);
 
   return {
     title: product.seoTitle ? product.seoTitle : `${product.name} | ${shopInfo.name}`,
@@ -92,7 +93,9 @@ function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProduct
       priceCurrency: shopInfo.currency,
       price: Number(cheapestVariant.priceKes),
       itemCondition: itemCondition(cheapestVariant.attributes?.condition),
-      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      // Nothing on the shelf is still orderable: the page says "Available to Order" with a lead time, which schema.org calls
+      // BackOrder. OutOfStock told Google the opposite of what the shopper sees.
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
       seller: { '@type': 'Organization', name: shopInfo.name },
     },
   };

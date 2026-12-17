@@ -24,6 +24,12 @@ function compact<T extends JsonLdObject>(value: T): T {
 }
 
 /** The shop itself. A shop with a street address is a physical Store; otherwise a plain Organization. */
+// The town a free-text Kenyan address names, for schema.org's addressLocality; undefined when it names none of these.
+const TOWNS = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Nyeri', 'Machakos', 'Kitale', 'Malindi'];
+function townIn(address: string): string | undefined {
+  return TOWNS.find((town) => new RegExp(`\\b${town}\\b`, 'i').test(address));
+}
+
 export function organizationJsonLd(shop: ShopInfo, theme: Pick<ShopTheme, 'logoUrl'>, origin: string): JsonLdObject {
   const sameAs = [shop.instagramUrl, shop.facebookUrl, shop.tiktokUrl, shop.xUrl].filter(Boolean);
   return compact({
@@ -38,7 +44,7 @@ export function organizationJsonLd(shop: ShopInfo, theme: Pick<ShopTheme, 'logoU
     telephone: shop.contactPhone || undefined,
     email: shop.contactEmail || undefined,
     address: shop.address
-      ? { '@type': 'PostalAddress', streetAddress: shop.address, addressCountry: 'KE' }
+      ? { '@type': 'PostalAddress', streetAddress: shop.address, addressLocality: townIn(shop.address), addressCountry: 'KE' }
       : undefined,
     // Free text ("Mon-Sat 8am-8pm") can't be turned into schema.org's structured hours reliably,
     // so it is left out rather than guessed at.

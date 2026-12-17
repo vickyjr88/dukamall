@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getCategories, getPages, getProducts } from '@/app/lib/api';
+import { getPages, getProducts } from '@/app/lib/api';
 import { buildCollections, collectionPath, isIndexable } from '@/app/lib/collections';
 import { currentOrigin } from '@/app/lib/seo';
 
@@ -12,11 +12,8 @@ function dateOrUndefined(value?: string): Date | undefined {
 // Host header this request arrived on, not a fixed platform-wide list.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = currentOrigin();
-  const [products, categories, pages] = await Promise.all([getProducts(), getCategories(), getPages()]);
+  const [products, pages] = await Promise.all([getProducts(), getPages()]);
 
-  // The storefront lists every active category, but an empty one is a thin page nobody
-  // should land on from a search result -- only categories with products are submitted.
-  const usedCategories = new Set(products.map((p) => p.category?.slug).filter(Boolean));
   const latestProductChange = products
     .map((p) => dateOrUndefined(p.updatedAt))
     .filter((d): d is Date => Boolean(d))
@@ -24,14 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: origin, lastModified: latestProductChange, changeFrequency: 'daily', priority: 1 },
-    ...categories
-      .filter((c) => usedCategories.has(c.slug))
-      .map((c) => ({
-        url: `${origin}/?category=${c.slug}`,
-        lastModified: latestProductChange,
-        changeFrequency: 'daily' as const,
-        priority: 0.6,
-      })),
+    // Category views (/?category=...) are filtered views of the home page, not pages of their own, so they are left out:
+    // Search Console reported them as parameter URLs. The brand and model pages below are the clean, indexable landings.
     // Brand and model landing pages ("Nike sneakers", "Air Force 1 price in Kenya"); thin ones are noindex and left out.
     ...buildCollections(products).filter(isIndexable).map((c) => ({
       url: `${origin}${collectionPath(c)}`,
